@@ -1,0 +1,24 @@
+name: Build StudyMate AI for Windows
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Build EXE
+        run: python -m PyInstaller --noconfirm --clean --windowed --onefile --name StudyMateAI src/main.py
+      - name: Package ready-to-run ZIP
+        run: Compress-Archive -Path dist/StudyMateAI.exe -DestinationPath StudyMateAI-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudyMateAI-Windows
+          path: StudyMateAI-Windows.zip
